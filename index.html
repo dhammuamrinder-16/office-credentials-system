@@ -1,8 +1,103 @@
-<!-- PART 2 OF 2: Paste right below Part 1 inside index.html -->
+<!-- BOX 1 OF 2: Paste this first into index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Credentials</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f2f2f7;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      max-width: 420px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      background: #007aff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e5e5ea;
+      color: #000;
+    }
+    button.danger {
+      background: #ff3b30;
+      margin-top: 6px;
+      padding: 8px;
+      font-size: 14px;
+    }
+    .msg {
+      text-align: center;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    .error { color: #ff3b30; }
+    .success { color: #34c759; }
+    .row {
+      border-bottom: 1px solid #eee;
+      padding: 12px 0;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div id="employeeScreen" class="card">
+    <h2>Employee Setup</h2>
+    <p style="text-align:center;color:#666;font-size:14px;">
+      Create your office username and password.
+    </p>
+    <input type="text" id="empUser" placeholder="Enter Username" autocapitalize="none" />
+    <input type="text" id="empPass" placeholder="Enter Password" autocapitalize="none" />
+    <button onclick="saveCredentials()">Save Credentials</button>
+    <div id="empMsg" class="msg"></div>
+    <button class="secondary" onclick="openManagerPrompt()" style="margin-top:24px;">
+      Manager View
+    </button>
+  </div>
+
+  <div id="managerScreen" class="card hidden">
+    <h2>All Credentials</h2>
+    <button class="secondary" onclick="loadEmployees()">Refresh List</button>
+    <div id="employeeList" style="margin-top:15px;"></div>
+    <button class="secondary" onclick="lockManager()" style="margin-top:20px;">
+      Lock Manager View
+    </button>
+  </div>
+<!-- BOX 2 OF 2: Paste right below Box 1 inside index.html -->
   <script>
-    // PASTE YOUR TWO SUPABASE KEYS HERE:
-    const SUPABASE_URL = "YOUR_SUPABASE_URL";
-    const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_URL = "https://hiexadrbbjutrfstcwhs.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Gm5bH8Vmp4-4lT_m0RL1XQ_E0K4cn9O";
     const MANAGER_PIN = "1234";
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -52,7 +147,10 @@
     async function loadEmployees() {
       const list = document.getElementById("employeeList");
       list.innerHTML = "Loading...";
-      const { data, error } = await db.from("employees").select("*").order("id", { ascending: false });
+      const { data, error } = await db
+        .from("employees")
+        .select("*")
+        .order("id", { ascending: false });
 
       if (error) {
         list.innerHTML = "Error loading list.";
@@ -63,8 +161,12 @@
         <div class="row">
           <div><strong>User:</strong> ${emp.username}</div>
           <div style="color:#007aff;"><strong>Pass:</strong> ${emp.password}</div>
-          <button class="secondary" onclick="editEmployee(${emp.id}, '${emp.username}', '${emp.password}')">Edit / Reset</button>
-          <button class="danger" onclick="deleteEmployee(${emp.id})">Delete</button>
+          <button class="secondary" onclick="editEmployee(${emp.id}, '${emp.username}', '${emp.password}')">
+            Edit / Reset
+          </button>
+          <button class="danger" onclick="deleteEmployee(${emp.id})">
+            Delete
+          </button>
         </div>
       `).join("");
     }
@@ -75,7 +177,11 @@
       const newPass = prompt("Edit Password:", oldPass);
       if (!newPass) return;
 
-      const { error } = await db.from("employees").update({ username: newUser.trim(), password: newPass.trim() }).eq("id", id);
+      const { error } = await db
+        .from("employees")
+        .update({ username: newUser.trim(), password: newPass.trim() })
+        .eq("id", id);
+
       if (error) {
         alert("Could not update (username might already exist).");
       } else {
