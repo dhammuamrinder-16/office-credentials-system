@@ -1,0 +1,93 @@
+<!-- PART 2 OF 2: Paste right below Part 1 inside index.html -->
+  <script>
+    // PASTE YOUR TWO SUPABASE KEYS HERE:
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const MANAGER_PIN = "1234";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function saveCredentials() {
+      const username = document.getElementById("empUser").value.trim();
+      const password = document.getElementById("empPass").value.trim();
+      const msg = document.getElementById("empMsg");
+
+      if (!username || !password) {
+        msg.className = "msg error";
+        msg.textContent = "Please enter both username and password.";
+        return;
+      }
+
+      const { error } = await db.from("employees").insert([{ username, password }]);
+
+      if (error) {
+        msg.className = "msg error";
+        msg.textContent = error.code === "23505"
+          ? `Duplicate! "${username}" is already taken.`
+          : "Error saving credentials.";
+      } else {
+        msg.className = "msg success";
+        msg.textContent = `Saved! Welcome, ${username}.`;
+        document.getElementById("empUser").value = "";
+        document.getElementById("empPass").value = "";
+      }
+    }
+
+    function openManagerPrompt() {
+      const pin = prompt("Enter Manager PIN:");
+      if (pin === MANAGER_PIN) {
+        document.getElementById("employeeScreen").classList.add("hidden");
+        document.getElementById("managerScreen").classList.remove("hidden");
+        loadEmployees();
+      } else if (pin !== null) {
+        alert("Incorrect PIN");
+      }
+    }
+
+    function lockManager() {
+      document.getElementById("managerScreen").classList.add("hidden");
+      document.getElementById("employeeScreen").classList.remove("hidden");
+    }
+
+    async function loadEmployees() {
+      const list = document.getElementById("employeeList");
+      list.innerHTML = "Loading...";
+      const { data, error } = await db.from("employees").select("*").order("id", { ascending: false });
+
+      if (error) {
+        list.innerHTML = "Error loading list.";
+        return;
+      }
+
+      list.innerHTML = data.map(emp => `
+        <div class="row">
+          <div><strong>User:</strong> ${emp.username}</div>
+          <div style="color:#007aff;"><strong>Pass:</strong> ${emp.password}</div>
+          <button class="secondary" onclick="editEmployee(${emp.id}, '${emp.username}', '${emp.password}')">Edit / Reset</button>
+          <button class="danger" onclick="deleteEmployee(${emp.id})">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    async function editEmployee(id, oldUser, oldPass) {
+      const newUser = prompt("Edit Username:", oldUser);
+      if (!newUser) return;
+      const newPass = prompt("Edit Password:", oldPass);
+      if (!newPass) return;
+
+      const { error } = await db.from("employees").update({ username: newUser.trim(), password: newPass.trim() }).eq("id", id);
+      if (error) {
+        alert("Could not update (username might already exist).");
+      } else {
+        loadEmployees();
+      }
+    }
+
+    async function deleteEmployee(id) {
+      if (!confirm("Delete this entry?")) return;
+      await db.from("employees").delete().eq("id", id);
+      loadEmployees();
+    }
+  </script>
+</body>
+</html>
