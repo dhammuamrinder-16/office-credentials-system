@@ -1,3 +1,4 @@
+// FILE 3 (PART 1 OF 2) - Paste this first into: Sources/ContentView.swift
 import SwiftUI
 
 struct EmployeeRecord: Identifiable, Codable, Equatable {
@@ -97,20 +98,16 @@ enum StoreError: Error, LocalizedError {
         }
     }
 }
-
+// FILE 3 (PART 2 OF 2) - Paste this right below Part 1 inside: Sources/ContentView.swift
 struct ContentView: View {
     @StateObject private var store = CredentialStore()
-    
-    // Manager PIN (Change this to your preferred manager passcode)
     private let managerPIN = "1234"
     
-    // Employee Input State
     @State private var username = ""
     @State private var password = ""
     @State private var statusMessage = ""
     @State private var isError = false
     
-    // Manager Auth State
     @State private var showManagerPrompt = false
     @State private var enteredPIN = ""
     @State private var pinError = ""
@@ -275,44 +272,43 @@ struct ManagerDatabaseView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Lock", role: .destructive, action: onLock)
                 }
-
-              }
-.sheet(item: $editingRecord) { record in
-NavigationStack {
-Form {
-Section("Update Credentials") {
-TextField("Username", text: $editUsername)
-.autocapitalization(.none)
-.autocorrectionDisabled()
-TextField("Password", text: $editPassword)
-.autocapitalization(.none)
-.autocorrectionDisabled()
-if !editError.isEmpty {
-Text(editError)
-.foregroundColor(.red)
-.font(.footnote)
-}
-}
-Button("Save Changes") {
-switch store.updateEmployee(
-id: record.id,
-newUsername: editUsername,
-newPassword: editPassword
-) {
-case .success:
-editingRecord = nil
-case .failure(let err):
-editError = err.localizedDescription
-}
-}
-}
-.navigationTitle("Edit Employee")
-.toolbar {
-Button("Cancel") { editingRecord = nil }
-}
-}
-.presentationDetents([.medium])
-}
-}
-}
+            }
+            .sheet(item: $editingRecord) { record in
+                NavigationStack {
+                    Form {
+                        Section("Update Credentials") {
+                            TextField("Username", text: $editUsername)
+                                .autocapitalization(.none)
+                                .autocorrectionDisabled()
+                            TextField("Password", text: $editPassword)
+                                .autocapitalization(.none)
+                                .autocorrectionDisabled()
+                            if !editError.isEmpty {
+                                Text(editError)
+                                    .foregroundColor(.red)
+                                    .font(.footnote)
+                            }
+                        }
+                        Button("Save Changes") {
+                            switch store.updateEmployee(
+                                id: record.id,
+                                newUsername: editUsername,
+                                newPassword: editPassword
+                            ) {
+                            case .success:
+                                editingRecord = nil
+                            case .failure(let err):
+                                editError = err.localizedDescription
+                            }
+                        }
+                    }
+                    .navigationTitle("Edit Employee")
+                    .toolbar {
+                        Button("Cancel") { editingRecord = nil }
+                    }
+                }
+                .presentationDetents([.medium])
+            }
+        }
+    }
 }
