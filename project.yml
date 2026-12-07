@@ -1,3 +1,4 @@
+# FILE 1: project.yml
 name: OfficeCredentials
 options:
   bundleIdPrefix: com.office
